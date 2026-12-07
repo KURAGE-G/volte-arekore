@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131f">
+<title>ボルテ計算AREKORE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #10131f;
+  color: #f4f5ff;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+header {
+  padding: 32px 16px 24px;
+  text-align: center;
+}
+header h1 {
+  font-size: 24px;
+  margin: 0;
+}
+.logo {
+  color: #66e0ff;
+  font-size: 42px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 4px;
+}
+.subtitle {
+  color: #aab2ca;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+main {
+  max-width: 540px;
+  margin: auto;
+  padding: 16px;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+button {
+  flex: 1;
+  padding: 14px 5px;
+  border: 1px solid #404861;
+  border-radius: 10px;
+  background: #202638;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+button.active {
+  border-color: #66e0ff;
+  color: #66e0ff;
+  background: #253849;
+}
+.panel {
+  background: #1b2032;
+  border: 1px solid #343d56;
+  border-radius: 16px;
+  padding: 20px;
+}
+h2 {
+  margin-top: 0;
+  font-size: 20px;
+  color: #66e0ff;
+}
+label {
+  display: block;
+  margin: 16px 0 8px;
+  font-size: 13px;
+  color: #bfc7df;
+}
+input, select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #46506a;
+  background: #10131f;
+  color: white;
+  font-size: 20px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.near {
+  color: #ffda70;
+}
+.error {
+  color: #ff8098;
+}
+.result {
+  margin-top: 24px;
+  padding: 24px 8px;
+  border-radius: 12px;
+  background: #10131f;
+  text-align: center;
+}
+.result-label {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #aab2ca;
+}
+.number {
+  font-size: clamp(28px, 8vw, 40px);
+  font-weight: bold;
+  color: #66e0ff;
+  margin: 10px 0;
+  font-variant-numeric: tabular-nums;
+}
+.grade {
+  font-size: 30px;
+  font-weight: bold;
+  color: #ffda70;
+}
+.details {
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 2;
+}
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #343d56;
+  padding: 8px 0;
+}
+.note {
+  color: #aab2ca;
+  font-size: 12px;
+  line-height: 1.7;
+}
+footer {
+  padding: 30px 16px;
+  text-align: center;
+  color: #8892ac;
+  font-size: 11px;
+  line-height: 1.8;
+}
+[hidden] {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>ボルテ計算</h1>
+  <div class="logo">AREKORE</div>
+  <div class="subtitle">UNOFFICIAL SDVX TOOLS</div>
+</header>
+
+<main>
+
+<nav>
+  <button class="active" data-tab="score">
+    スコア計算
+  </button>
+  <button data-tab="limit">
+    許容計算
+  </button>
+  <button data-tab="vf">
+    VF計算
+  </button>
+</nav>
+
+<section id="score" class="panel">
+  <h2>スコア計算</h2>
+
+  <label>総CHAIN数</label>
+  <input id="chain" type="number"
+    inputmode="numeric" min="1"
+    step="1" value="2500">
+
+  <div class="columns">
+    <div>
+      <label class="near">NEAR</label>
+      <input id="near" type="number"
+        inputmode="numeric" min="0"
+        step="1" value="0">
+    </div>
+    <div>
+      <label class="error">ERROR</label>
+      <input id="error" type="number"
+        inputmode="numeric" min="0"
+        step="1" value="0">
+    </div>
+  </div>
+
+  <div class="result">
+    <div class="result-label">ESTIMATED SCORE</div>
+    <div id="scoreResult" class="number">—</div>
+    <div id="gradeResult" class="grade">—</div>
+  </div>
+
+  <div class="details">
+    <div class="detail-row">
+      <span>CRITICAL数</span>
+      <strong id="criticalResult">—</strong>
+    </div>
+    <div class="detail-row">
+      <span>S許容NEAR数</span>
+      <strong id="scoreLimit">—</strong>
+    </div>
+    <div class="detail-row">
+      <span>Sまでの残り許容NEAR</span>
+      <strong id="remaining">—</strong>
+    </div>
+  </div>
+
+  <p class="note">
+    CRITICAL＝1、NEAR＝0.5、ERROR＝0として計算。
+    スコアの小数点以下は切り捨てます。
+  </p>
+</section>
+
+<section id="limit" class="panel" hidden>
+  <h2>許容計算</h2>
+
+  <label>総CHAIN数</label>
+  <input id="limitChain" type="number"
+    inputmode="numeric" min="1"
+    step="1" value="2500">
+
+  <label>目標グレード</label>
+  <select id="target">
+    <option value="10000000">PUC相当 / 1000万</option>
+    <option value="9900000" selected>S / 990万</option>
+    <option value="9800000">AAA+ / 980万</option>
+    <option value="9700000">AAA / 970万</option>
+    <option value="9500000">AA+ / 950万</option>
+    <option value="9300000">AA / 930万</option>
+    <option value="9000000">A+ / 900万</option>
+    <option value="8700000">A / 870万</option>
+    <option value="7500000">B / 750万</option>
+    <option value="6500000">C / 650万</option>
+  </select>
+
+  <label class="error">ERROR数</label>
+  <input id="limitError" type="number"
+    inputmode="numeric" min="0"
+    step="1" value="0">
+
+  <div class="result">
+    <div class="result-label">NEAR許容数</div>
+    <div id="limitResult" class="number">—</div>
+  </div>
+
+  <div class="details">
+    <div class="detail-row">
+      <span>許容限界時のスコア</span>
+      <strong id="borderScore">—</strong>
+    </div>
+    <div class="detail-row">
+      <span>ERRORのみの最大許容数</span>
+      <strong id="maxError">—</strong>
+    </div>
+  </div>
+
+  <p class="note">
+    ERROR1個はNEAR2個分として計算します。
+  </p>
+</section>
+
+<section id="vf" class="panel" hidden>
+  <h2>VOLFORCE計算</h2>
+
+  <label>譜面レベル</label>
+  <input id="level" type="number"
+    inputmode="numeric" min="1"
+    max="20" step="1" value="18">
+
+  <label>スコア</label>
+  <input id="vfScore" type="number"
+    inputmode="numeric" min="0"
+    max="10000000" step="1" value="9900000">
+
+  <label>クリアメダル</label>
+  <select id="medal">
+    <option value="110">PERFECT ULTIMATE CHAIN</option>
+    <option value="105">ULTIMATE CHAIN</option>
+    <option value="104" selected>MAXXIVE COMP.</option>
+    <option value="102">EXCESSIVE COMP.</option>
+    <option value="100">EFFECTIVE COMP.</option>
+    <option value="50">TRACK CRASH</option>
+  </select>
+
+  <div class="result">
+    <div class="result-label">単曲VF</div>
+    <div id="vfResult" class="number">—</div>
+    <div id="vfGrade" class="grade">—</div>
+  </div>
+
+  <div class="details">
+    <div class="detail-row">
+      <span>単曲FORCE値</span>
+      <strong id="forceResult">—</strong>
+    </div>
+    <div class="detail-row">
+      <span>同じFORCEで50譜面の場合</span>
+      <strong id="totalVF">—</strong>
+    </div>
+  </div>
+
+  <p class="note">
+    EXCEED GEARの計算方式に対応。
+    総VFは上位50譜面のFORCE値の合計÷1000です。
+  </p>
+</section>
+
+</main>
+
+<footer>
+  ボルテ計算AREKORE Ver.1.0<br>
+  SOUND VOLTEX 非公式ファンツール<br>
+  KONAMIとは関係ありません。
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const grades = [
+  [9900000, "S", 105],
+  [9800000, "AAA+", 102],
+  [9700000, "AAA", 100],
+  [9500000, "AA+", 97],
+  [9300000, "AA", 94],
+  [9000000, "A+", 91],
+  [8700000, "A", 88],
+  [7500000, "B", 85],
+  [6500000, "C", 82],
+  [0, "D", 80]
+];
+
+function gradeOf(score) {
+  return grades.find(g => score >= g[0]);
+}
+
+function integer(value) {
+  return Number.isSafeInteger(value);
+}
+
+function read(id) {
+  const value = $(id).value;
+  return value.trim() === "" ? NaN : Number(value);
+}
+
+function put(id, value) {
+  $(id).textContent = value;
+}
+
+function format(value) {
+  return value.toLocaleString("ja-JP");
+}
+
+function calculateScore(c, n, e) {
+  return Math.floor(
+    5000000 * (2 * c - n - 2 * e) / c
+  );
+}
+
+function nearLimit(c, target, e) {
+  return Math.min(
+    c - e,
+    Math.floor((10000000 - target) * c / 5000000)
+      - 2 * e
+  );
+}
+
+function updateScore() {
+  const c = read("chain");
+  const n = read("near");
+  const e = read("error");
+
+  if (![c, n, e].every(integer) ||
+      c <= 0 || n < 0 || e < 0 || n + e > c) {
+    put("scoreResult", "入力エラー");
+    ["gradeResult", "criticalResult",
+      "scoreLimit", "remaining"].forEach(
+      id => put(id, "—")
+    );
+    return;
+  }
+
+  const score = calculateScore(c, n, e);
+  const limit = nearLimit(c, 9900000, e);
+  const remaining = limit - n;
+
+  put("scoreResult", format(score));
+  put("gradeResult", gradeOf(score)[1]);
+  put("criticalResult", format(c - n - e));
+  put("scoreLimit", limit < 0 ? "達成不可" : limit);
+  put("remaining",
+    remaining >= 0
+      ? remaining + " 個"
+      : Math.abs(remaining) + " 個超過"
+  );
+}
+
+function updateLimit() {
+  const c = read("limitChain");
+  const e = read("limitError");
+  const target = read("target");
+
+  if (![c, e].every(integer) ||
+      c <= 0 || e < 0 || e > c) {
+    put("limitResult", "入力エラー");
+    put("borderScore", "—");
+    put("maxError", "—");
+    return;
+  }
+
+  const limit = nearLimit(c, target, e);
+
+  put("limitResult",
+    limit < 0 ? "達成不可" : limit + " 個"
+  );
+
+  put("borderScore",
+    limit < 0 ? "—" :
+      format(calculateScore(c, limit, e))
+  );
+
+  put("maxError",
+    Math.floor((10000000 - target) * c / 10000000)
+  );
+}
+
+function updateVF() {
+  const lv = read("level");
+  const score = read("vfScore");
+  const medal = read("medal");
+
+  if (![lv, score].every(integer) ||
+      lv < 1 || lv > 20 ||
+      score < 0 || score > 10000000 ||
+      (medal === 110 && score !== 10000000) ||
+      (medal === 105 && score < 5000000) ||
+      (medal !== 110 && score === 10000000)) {
+    put("vfResult", "入力エラー");
+    ["vfGrade", "forceResult", "totalVF"]
+      .forEach(id => put(id, "—"));
+    return;
+  }
+
+  const grade = gradeOf(score);
+
+  const force = Math.floor(
+    lv * score * grade[2] * medal * 20
+      / 100000000000
+  );
+
+  put("vfResult", (force / 1000).toFixed(3));
+  put("vfGrade", grade[1]);
+  put("forceResult", force);
+  put("totalVF", (force * 50 / 1000).toFixed(3));
+}
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(b => {
+      b.classList.toggle("active", b === button);
+    });
+    document.querySelectorAll(".panel").forEach(panel => {
+      panel.hidden = panel.id !== button.dataset.tab;
+    });
+  });
+});
+
+function updateAll() {
+  updateScore();
+  updateLimit();
+  updateVF();
+}
+
+document.querySelectorAll("input, select").forEach(el => {
+  el.addEventListener("input", updateAll);
+  el.addEventListener("change", updateAll);
+});
+
+updateAll();
+</script>
+
+</body>
+</html>
